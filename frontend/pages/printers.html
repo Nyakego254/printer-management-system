@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Printers</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/printers.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name">Admin John</span>
+            <button class="logout-btn">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+       <ul class="sidebar-menu">
+    <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+    <li class="active" onclick="navigateTo('printers.html')">🖨️ Printers</li>
+    <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+    <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+    <li onclick="navigateTo('reports.html')">📈 Reports</li>
+    <li onclick="navigateTo('settings.html')">⚙️ Settings</li>
+    <li onclick="navigateTo('users.html')">👥 Users</li>
+</ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Printer Management</h2>
+            <button class="add-printer-btn admin-only" id="addPrinterBtn">➕ Add New Printer</button>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="status-filter">Status:</label>
+                <select id="status-filter">
+                    <option value="all">All Printers</option>
+                    <option value="online">Online</option>
+                    <option value="offline">Offline</option>
+                    <option value="error">Error</option>
+                    <option value="maintenance">Maintenance</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="type-filter">Type:</label>
+                <select id="type-filter">
+                    <option value="all">All Types</option>
+                    <option value="laser">Laser</option>
+                    <option value="inkjet">Inkjet</option>
+                    <option value="thermal">Thermal</option>
+                    <option value="dot-matrix">Dot Matrix</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="location-filter">Location:</label>
+                <select id="location-filter">
+                    <option value="all">All Locations</option>
+                    <option value="front-desk">Front Desk</option>
+                    <option value="back-office">Back Office</option>
+                    <option value="reception">Reception</option>
+                    <option value="manager-office">Manager Office</option>
+                    <option value="conference-room">Conference Room</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" placeholder="🔍 Search printers..." id="search-printers">
+            </div>
+            <div class="filter-group">
+                <button class="btn-primary">Apply Filters</button>
+                <button class="btn-warning">Reset</button>
+            </div>
+        </div>
+        
+        <div class="printer-grid">
+            <!-- Printer Card 1 - Online -->
+            <div class="printer-card online">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">HP LaserJet Pro</span>
+                        <div class="printer-model">M428fdw</div>
+                    </div>
+                    <span class="status-badge status-success">Online</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.100</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>Front Desk</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Pages:</span>
+                        <span>12,345</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Seen:</span>
+                        <span>Just now</span>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 3 jobs</span>
+                    <span>🔄 Uptime: 15 days</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 01/15/2026</span>
+                    <span>🆔 ID: PRN-001</span>
+                </div>
+            </div>
+            
+            <!-- Printer Card 2 - Warning (Low Ink) -->
+            <div class="printer-card warning">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">Epson EcoTank</span>
+                        <div class="printer-model">ET-2750</div>
+                    </div>
+                    <span class="status-badge status-warning">Low Ink</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.101</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>Back Office</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Ink Levels:</span>
+                        <span>Black: 15%</span>
+                    </div>
+                    <div class="ink-level">
+                        <div class="ink-fill low" style="width: 15%;"></div>
+                    </div>
+                    <div class="detail-row" style="margin-top: 8px;">
+                        <span class="detail-label">Color Ink:</span>
+                        <span>45%</span>
+                    </div>
+                    <div class="ink-level">
+                        <div class="ink-fill medium" style="width: 45%;"></div>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 0 jobs</span>
+                    <span>⚠️ Needs ink soon</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 02/10/2026</span>
+                    <span>🆔 ID: PRN-002</span>
+                </div>
+            </div>
+            
+            <!-- Printer Card 3 - Error (Paper Jam) -->
+            <div class="printer-card error">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">Canon ImageRUNNER</span>
+                        <div class="printer-model">ADV C5535</div>
+                    </div>
+                    <span class="status-badge status-danger">Paper Jam</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.102</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>Reception</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Error:</span>
+                        <span style="color: #e74c3c;">Paper jam in tray 2</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Error:</span>
+                        <span>10:25 AM</span>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 5 jobs</span>
+                    <span>🔧 Needs attention</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 01/05/2026</span>
+                    <span>🆔 ID: PRN-003</span>
+                </div>
+            </div>
+            
+            <!-- Printer Card 4 - Online -->
+            <div class="printer-card online">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">Brother HL-L2350DW</span>
+                        <div class="printer-model">Monochrome Laser</div>
+                    </div>
+                    <span class="status-badge status-success">Online</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.103</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>Manager Office</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Pages:</span>
+                        <span>5,678</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Toner:</span>
+                        <span>65%</span>
+                    </div>
+                    <div class="ink-level">
+                        <div class="ink-fill high" style="width: 65%;"></div>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 1 job</span>
+                    <span>🔄 Uptime: 7 days</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 03/01/2026</span>
+                    <span>🆔 ID: PRN-004</span>
+                </div>
+            </div>
+            
+            <!-- Printer Card 5 - Offline -->
+            <div class="printer-card error">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">Xerox WorkCentre</span>
+                        <div class="printer-model">6515</div>
+                    </div>
+                    <span class="status-badge status-danger">Offline</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.104</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>Conference Room</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Seen:</span>
+                        <span>2 hours ago</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span style="color: #e74c3c;">Connection lost</span>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 0 jobs</span>
+                    <span>⚠️ Offline</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 02/20/2026</span>
+                    <span>🆔 ID: PRN-005</span>
+                </div>
+            </div>
+            
+            <!-- Printer Card 6 - Maintenance -->
+            <div class="printer-card warning">
+                <div class="printer-header">
+                    <div>
+                        <span class="printer-name">Ricoh SP 3600DN</span>
+                        <div class="printer-model">Laser Printer</div>
+                    </div>
+                    <span class="status-badge status-warning">Maintenance</span>
+                </div>
+                <div class="printer-details">
+                    <div class="detail-row">
+                        <span class="detail-label">IP Address:</span>
+                        <span>192.168.1.105</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Location:</span>
+                        <span>IT Room</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Pages:</span>
+                        <span>25,432</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Next Maint:</span>
+                        <span>Apr 15, 2026</span>
+                    </div>
+                </div>
+                <div class="printer-stats">
+                    <span>📄 Queue: 0 jobs</span>
+                    <span>🔧 Scheduled</span>
+                </div>
+                <div class="printer-actions">
+                    <button class="printer-btn btn-view">View</button>
+                    <button class="printer-btn btn-reset">Reset</button>
+                    <button class="printer-btn btn-test">Test</button>
+                    <button class="printer-btn btn-config">Config</button>
+                    <button class="printer-btn btn-delete">Delete</button>
+                </div>
+                <div class="printer-footer">
+                    <span>📅 Added: 12/10/2025</span>
+                    <span>🆔 ID: PRN-006</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../js/app-complete.js"></script>
+</body>
+</html>

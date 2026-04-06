@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Login</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%96%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Printer Management System</h2>
+        
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+            <div class="input-group">
+                <label for="username">👤 Username</label>
+                <input type="text" id="username" placeholder="Enter username" value="admin" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label for="password">🔒 Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Enter password" value="admin123">
+                    <span class="toggle-password" onclick="togglePassword()" id="toggleIcon">👁️</span>
+                </div>
+            </div>
+            
+            <div class="user-type">
+                <span>Login as:</span>
+                Admin • Tech • Staff
+            </div>
+            
+            <button type="submit" class="login-btn" id="loginBtn">Login</button>
+        </form>
+        
+        <div class="demo-credentials">
+            <strong>🔑 Demo Access</strong>
+            <div class="credential-item" onclick="fillCredentials('admin')">
+                <span>Admin:</span> <span class="credential-value">admin / admin123</span>
+            </div>
+            <div class="credential-item" onclick="fillCredentials('tech')">
+                <span>Technician:</span> <span class="credential-value">tech / tech123</span>
+            </div>
+            <div class="credential-item" onclick="fillCredentials('staff')">
+                <span>Staff:</span> <span class="credential-value">staff / staff123</span>
+            </div>
+        </div>
+        
+        <div class="login-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="printers.html" class="nav-link">🖨️ Printers</a>
+            <a href="print-queue.html" class="nav-link">📋 Print Queue</a>
+            <a href="maintenance-logs.html" class="nav-link">🔧 Maintenance</a>
+            <a href="users.html" class="nav-link">👥 Users</a>
+            <a href="reports.html" class="nav-link">📈 Reports</a>
+            <a href="settings.html" class="nav-link">⚙️ Settings</a>
+        </div>
+    </div>
+
+    <script>
+        console.log('[login.html] Script loaded successfully');
+        
+        const API_BASE = (function () {
+            if (window.API_BASE) return window.API_BASE;
+            const backendPort = window.BACKEND_PORT || '4001';
+            const { protocol, hostname, port } = window.location;
+            if (port && port !== backendPort) {
+                return `${protocol}//${hostname}:${backendPort}/api`;
+            }
+            return '/api';
+        })();
+
+        let isLoginInProgress = false;
+
+        // Notification system
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <span class="notification-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                <span class="notification-message">${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                if (notification.parentElement) notification.remove();
+            }, 3500);
+        }
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = '🔒';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        // Fill credentials from demo
+        function fillCredentials(type) {
+            const credentials = {
+                admin: { username: 'admin', password: 'admin123' },
+                tech: { username: 'tech', password: 'tech123' },
+                staff: { username: 'staff', password: 'staff123' }
+            };
+            const creds = credentials[type];
+            if (!creds) return;
+
+            document.getElementById('username').value = creds.username;
+            document.getElementById('password').value = creds.password;
+
+            document.getElementById('username').style.borderColor = '#4CAF50';
+            document.getElementById('password').style.borderColor = '#4CAF50';
+            setTimeout(() => {
+                document.getElementById('username').style.borderColor = '#e0e0e0';
+                document.getElementById('password').style.borderColor = '#e0e0e0';
+            }, 1000);
+        }
+
+        async function handleLogin(event) {
+            if (event && event.preventDefault) event.preventDefault();
+
+            console.log('[login.html] handleLogin called');
+            console.log('[login.html] Current URL:', window.location.href);
+            console.log('[login.html] API_BASE:', API_BASE);
+
+            if (isLoginInProgress) {
+                console.warn('[login.html] Login request already in progress');
+                return false;
+            }
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const loginBtn = document.getElementById('loginBtn');
+
+            console.log('[login.html] Username:', username);
+            console.log('[login.html] Password length:', password.length);
+
+            if (!username || !password) {
+                showNotification('Please enter both username and password', 'error');
+                if (!username) flashInput('#username');
+                if (!password) flashInput('#password');
+                return false;
+            }
+
+            isLoginInProgress = true;
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+
+            const loginUrl = `${API_BASE}/auth/login`;
+            console.log('[login.html] Attempting login to:', loginUrl);
+            console.log('[login.html] Request body:', JSON.stringify({ username, password }));
+
+            try {
+                const response = await fetch(loginUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                console.log('[login.html] Login response status:', response.status);
+                console.log('[login.html] Login response ok:', response.ok);
+                console.log('[login.html] Login response headers:', Object.fromEntries(response.headers.entries()));
+                
+                const data = await response.json();
+                console.log('[login.html] Login response data:', data);
+                
+                if (!response.ok) {
+                    console.error('[login.html] Login failed with status:', response.status);
+                    throw new Error(data.message || 'Login failed');
+                }
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                console.log('[login.html] Token stored:', data.token ? 'YES' : 'NO');
+                console.log('[login.html] User stored:', data.user);
+                showNotification(`Welcome ${data.user.name}! Redirecting...`, 'success');
+                console.log('[login.html] Redirecting now to dashboard.html...');
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                console.error('[login.html] Login error:', err);
+                console.error('[login.html] Error message:', err.message);
+                console.error('[login.html] Error stack:', err.stack);
+                showNotification(err.message || 'Login failed', 'error');
+                document.querySelector('.login-container').style.animation = 'none';
+                setTimeout(() => {
+                    document.querySelector('.login-container').style.animation = 'fadeIn 0.4s ease-out';
+                }, 10);
+            } finally {
+                isLoginInProgress = false;
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+
+            return false;
+        }
+
+        function flashInput(selector) {
+            const el = document.querySelector(selector);
+            if (!el) return;
+            el.style.borderColor = '#F44336';
+            setTimeout(() => {
+                el.style.borderColor = '#e0e0e0';
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('username').focus();
+
+            document.getElementById('username').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') document.getElementById('password').focus();
+            });
+
+            document.getElementById('password').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+            });
+        });
+    </script>
+</body>
+</html>

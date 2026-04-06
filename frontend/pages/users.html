@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Users</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/users.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li class="active" onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>User Management</h2>
+            <button class="add-user-btn" onclick="openAddUserModal()">➕ Add New User</button>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="role-filter">Role:</label>
+                <select id="role-filter" onchange="filterUsers()">
+                    <option value="all">All Roles</option>
+                    <option value="admin">Administrator</option>
+                    <option value="technician">Technician</option>
+                    <option value="staff">Staff</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="status-filter">Status:</label>
+                <select id="status-filter" onchange="filterUsers()">
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" placeholder="🔍 Search users..." id="search-users" onkeyup="filterUsers()">
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="users-table-container">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Add New User</h3>
+                <span class="close-modal" onclick="closeAddUserModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm" onsubmit="event.preventDefault(); validateAndSaveUser();">
+                    <div class="form-group">
+                        <label for="fullname">Full Name *</label>
+                        <input type="text" id="fullname" name="fullname" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-username">Username *</label>
+                        <input type="text" id="new-username" name="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="Enter email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Role *</label>
+                        <select id="role" name="role" required>
+                            <option value="">Select role</option>
+                            <option value="admin">Administrator</option>
+                            <option value="technician">Technician</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="temp-password">Temporary Password *</label>
+                        <div class="password-wrapper">
+                            <input type="text" id="temp-password" value="Print@2026" readonly>
+                            <button type="button" class="copy-btn" onclick="copyPassword()">📋 Copy</button>
+                        </div>
+                        <small>User will be prompted to change on first login</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAddUserModal()">Cancel</button>
+                <button class="btn-save" onclick="validateAndSaveUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="resetPwdModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔑 Reset Password</h3>
+                <span class="close-modal" onclick="closeResetModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Reset password for <strong id="reset-user-name"></strong></p>
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <div class="password-wrapper">
+                        <input type="text" id="new-password" value="PrintReset@2026" readonly>
+                        <button type="button" class="copy-btn" onclick="copyResetPassword()">📋 Copy</button>
+                    </div>
+                </div>
+                <div class="warning-message">
+                    ⚠️ User will need to use this password on next login
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeResetModal()">Cancel</button>
+                <button class="btn-save" onclick="confirmReset()">Reset Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal (could be same as add) -->
+    <div id="editUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✏️ Edit User</h3>
+                <span class="close-modal" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm" onsubmit="event.preventDefault(); updateUser();">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-group">
+                        <label for="editFullname">Full Name *</label>
+                        <input type="text" id="editFullname" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUsername">Username *</label>
+                        <input type="text" id="editUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email *</label>
+                        <input type="email" id="editEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRole">Role *</label>
+                        <select id="editRole" required>
+                            <option value="admin">Administrator</option>
+                            <option value="technician">Technician</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editStatus">Status</label>
+                        <select id="editStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="btn-save" onclick="updateUser()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="../js/app-complete.js"></script>
+    <script>
+        // ==================== GLOBAL STATE ====================
+        const AppState = {
+            currentUser: JSON.parse(sessionStorage.getItem('currentUser')) || null,
+            users: []
+        };
+
+        let currentResetUserId = null;
+        let currentEditUserId = null;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth()) return;
+            loadUsers();
+            displayUserName();
+            renderUsers();
+        });
+
+        function checkAuth() {
+            if (!AppState.currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            // Only admin should access users page (optional)
+            // if (AppState.currentUser.role !== 'Administrator') {
+            //     alert('Access denied');
+            //     window.location.href = 'dashboard.html';
+            //     return false;
+            // }
+            return true;
+        }
+
+        function displayUserName() {
+            const el = document.getElementById('userName');
+            if (AppState.currentUser) {
+                el.textContent = AppState.currentUser.name || AppState.currentUser.username;
+            }
+        }
+
+        function loadUsers() {
+            try {
+                AppState.users = JSON.parse(localStorage.getItem('users')) || [];
+            } catch (e) {
+                console.error('Error loading users:', e);
+            }
+            if (AppState.users.length === 0) {
+                loadSampleUsers();
+            }
+        }
+
+        function loadSampleUsers() {
+            AppState.users = [
+                { id: 1, name: 'John Admin', username: 'john.admin', email: 'john.admin@print.local', role: 'admin', status: 'active', lastLogin: new Date().toISOString() },
+                { id: 2, name: 'Mike Technician', username: 'mike.tech', email: 'mike.tech@print.local', role: 'technician', status: 'active', lastLogin: new Date(Date.now() - 24*60*60*1000).toISOString() },
+                { id: 3, name: 'Sarah Staff', username: 'sarah.staff', email: 'sarah.staff@print.local', role: 'staff', status: 'active', lastLogin: new Date().toISOString() },
+                { id: 4, name: 'Tom Inactive', username: 'tom.inactive', email: 'tom.inactive@print.local', role: 'staff', status: 'inactive', lastLogin: new Date(Date.now() - 3*24*60*60*1000).toISOString() }
+            ];
+            saveToLocalStorage();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('users', JSON.stringify(AppState.users));
+        }
+
+        // ==================== RENDERING ====================
+        function renderUsers(usersToRender = null) {
+            const tbody = document.getElementById('usersTableBody');
+            const users = usersToRender || AppState.users;
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="loading-data">No users found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>
+                        <div class="user-info-cell">
+                            <div class="user-avatar">${getAvatar(user.name)}</div>
+                            <div>
+                                <div class="user-name">${user.name}</div>
+                                <div class="user-username">@${user.username}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-badge role-${user.role}">${capitalize(user.role)}</span></td>
+                    <td>${user.email}</td>
+                    <td><span class="status-badge status-${user.status === 'active' ? 'success' : 'danger'}">${capitalize(user.status)}</span></td>
+                    <td>${formatLastLogin(user.lastLogin)}</td>
+                    <td>
+                        <button class="action-btn btn-edit" onclick="editUser(${user.id})" title="Edit">✏️</button>
+                        <button class="action-btn btn-reset-pwd" onclick="openResetModal(${user.id}, '${user.name}')" title="Reset Password">🔑</button>
+                        <button class="action-btn btn-${user.status === 'active' ? 'disable' : 'enable'}" onclick="toggleUserStatus(${user.id})" title="${user.status === 'active' ? 'Disable' : 'Enable'}">
+                            ${user.status === 'active' ? '🔒' : '🔓'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getAvatar(name) {
+            const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+            return initials || '👤';
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function formatLastLogin(isoString) {
+            if (!isoString) return 'Never';
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.round(diffMs / 60000);
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return diffMins + ' min ago';
+            const diffHours = Math.floor(diffMins / 60);
+            if (diffHours < 24) return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
+            return date.toLocaleDateString();
+        }
+
+        // ==================== FILTERING ====================
+        function filterUsers() {
+            const role = document.getElementById('role-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const search = document.getElementById('search-users').value.toLowerCase();
+
+            let filtered = AppState.users.filter(user => {
+                if (role !== 'all' && user.role !== role) return false;
+                if (status !== 'all' && user.status !== status) return false;
+                if (search && !user.name.toLowerCase().includes(search) && !user.username.toLowerCase().includes(search) && !user.email.toLowerCase().includes(search)) return false;
+                return true;
+            });
+            renderUsers(filtered);
+        }
+
+        // ==================== USER CRUD ====================
+        function openAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+            document.getElementById('addUserForm').reset();
+            document.getElementById('temp-password').value = generatePassword();
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+
+        function generatePassword() {
+            return 'Print@' + Math.floor(Math.random() * 10000);
+        }
+
+        function copyPassword() {
+            const pwd = document.getElementById('temp-password');
+            pwd.select();
+            navigator.clipboard.writeText(pwd.value).then(() => {
+                showNotification('Password copied to clipboard', 'success');
+            });
+        }
+
+        function validateAndSaveUser() {
+            const fullname = document.getElementById('fullname').value.trim();
+            const username = document.getElementById('new-username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const role = document.getElementById('role').value;
+
+            if (!fullname || !username || !email || !role) {
+                showNotification('All fields are required', 'error');
+                return;
+            }
+            if (!/^\S+@\S+\.\S+$/.test(email)) {
+                showNotification('Invalid email format', 'error');
+                return;
+            }
+            // Check uniqueness
+            if (AppState.users.some(u => u.username === username)) {
+                showNotification('Username already exists', 'error');
+                return;
+            }
+            if (AppState.users.some(u => u.email === email)) {
+                showNotification('Email already exists', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(), // simple unique id
+                name: fullname,
+                username: username,
+                email: email,
+                role: role,
+                status: 'active',
+                lastLogin: null,
+                createdAt: new Date().toISOString()
+            };
+            AppState.users.push(newUser);
+            saveToLocalStorage();
+            closeAddUserModal();
+            renderUsers();
+            filterUsers(); // refresh filters
+            showNotification('User created successfully', 'success');
+        }
+
+        function editUser(id) {
+            const user = AppState.users.find(u => u.id === id);
+            if (!user) return;
+            currentEditUserId = id;
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editFullname').value = user.name;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editEmail').value = user.email;
+            document.getElementById('editRole').value = user.role;
+            document.getElementById('editStatus').value = user.status;
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+            currentEditUserId = null;
+        }
+
+        function updateUser() {
+            const id = parseInt(document.getElementById('editUserId').value);
+            const user = AppState.users.find(u => u.id === id);
+            if (!user) return;
+
+            user.name = document.getElementById('editFullname').value.trim();
+            user.username = document.getElementById('editUsername').value.trim();
+            user.email = document.getElementById('editEmail').value.trim();
+            user.role = document.getElementById('editRole').value;
+            user.status = document.getElementById('editStatus').value;
+
+            saveToLocalStorage();
+            closeEditModal();
+            renderUsers();
+            filterUsers();
+            showNotification('User updated', 'success');
+        }
+
+        function openResetModal(userId, userName) {
+            currentResetUserId = userId;
+            document.getElementById('reset-user-name').textContent = userName;
+            document.getElementById('resetPwdModal').style.display = 'flex';
+            document.getElementById('new-password').value = generatePassword();
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetPwdModal').style.display = 'none';
+            currentResetUserId = null;
+        }
+
+        function copyResetPassword() {
+            const pwd = document.getElementById('new-password');
+            pwd.select();
+            navigator.clipboard.writeText(pwd.value).then(() => {
+                showNotification('Password copied', 'success');
+            });
+        }
+
+        function confirmReset() {
+            if (currentResetUserId) {
+                // In a real app, you'd update the user's password hash
+                showNotification(`Password reset for user ID ${currentResetUserId}`, 'success');
+                closeResetModal();
+            }
+        }
+
+        function toggleUserStatus(userId) {
+            const user = AppState.users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'active' ? 'inactive' : 'active';
+                saveToLocalStorage();
+                renderUsers();
+                filterUsers();
+                showNotification(`User ${user.status === 'active' ? 'enabled' : 'disabled'}`, 'info');
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+    </script>
+    <script src="../js/app-complete.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management - Maintenance Logs</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/maintenance-logs.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li class="active" onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Maintenance Logs</h2>
+            <div>
+                <button class="btn-primary" id="addLogBtn">➕ Add Log</button>
+                <button class="btn-warning" id="exportCsvBtn">📥 Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-card">
+            <h3>Filters</h3>
+            <div class="filters-grid">
+                <select id="filterPrinter">
+                    <option value="">All Printers</option>
+                </select>
+                <select id="filterTechnician">
+                    <option value="">All Technicians</option>
+                </select>
+                <select id="filterType">
+                    <option value="">All Types</option>
+                    <option value="Repair">Repair</option>
+                    <option value="Cleaning">Cleaning</option>
+                    <option value="Replacement">Replacement</option>
+                </select>
+                <input type="date" id="filterDate">
+                <button class="btn-primary" id="applyFiltersBtn">Apply Filters</button>
+                <button class="btn-secondary" id="resetFiltersBtn">Reset</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-icon">📋</div>
+                <div class="summary-content">
+                    <p class="summary-value" id="totalLogs">0</p>
+                    <p class="summary-label">Total Logs</p>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon">📅</div>
+                <div class="summary-content">
+                    <p class="summary-value" id="monthLogs">0</p>
+                    <p class="summary-label">This Month</p>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-icon">⏳</div>
+                <div class="summary-content">
+                    <p class="summary-value" id="pendingIssues">0</p>
+                    <p class="summary-label">Pending Issues</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="logs-table-container">
+            <table id="logsTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Printer</th>
+                        <th>Technician</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Cost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                    <!-- populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modals (Add/Edit) – we'll keep them in HTML, but remove inline onclicks -->
+    <div id="logModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <h3 id="modalTitle">Add Maintenance Log</h3>
+            <form id="logForm">
+                <!-- form fields -->
+                <div class="form-group">
+                    <label for="modalPrinter">Printer</label>
+                    <select id="modalPrinter" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="modalTechnician">Technician</label>
+                    <input type="text" id="modalTechnician" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalType">Type</label>
+                    <select id="modalType" required>
+                        <option value="Repair">Repair</option>
+                        <option value="Cleaning">Cleaning</option>
+                        <option value="Replacement">Replacement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modalDescription">Description</label>
+                    <textarea id="modalDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="modalCost">Cost ($)</label>
+                    <input type="number" id="modalCost" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalDate">Date</label>
+                    <input type="date" id="modalDate" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="saveLogBtn">Save</button>
+                    <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts (only external) -->
+    <script src="../js/app-complete.js"></script>
+</body>
+</html>

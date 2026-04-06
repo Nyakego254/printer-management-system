@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Settings</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/settings.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li class="active" onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>⚙️ Settings</h2>
+            <div>
+                <button class="btn-primary" onclick="saveAllSettings()">💾 Save Changes</button>
+                <button class="btn-warning" onclick="resetToDefaults()">↩️ Reset to Default</button>
+            </div>
+        </div>
+        
+        <!-- Settings Navigation Tabs -->
+        <div class="settings-tabs" id="settingsTabs">
+            <button class="tab-btn" data-tab="general" onclick="switchTab('general')">General</button>
+            <button class="tab-btn" data-tab="printer-defaults" onclick="switchTab('printer-defaults')">Printer Defaults</button>
+            <button class="tab-btn" data-tab="notifications" onclick="switchTab('notifications')">Notifications</button>
+            <button class="tab-btn" data-tab="backup" onclick="switchTab('backup')">Backup</button>
+            <button class="tab-btn" data-tab="system" onclick="switchTab('system')">System</button>
+        </div>
+        
+        <!-- General Settings -->
+        <div class="settings-section" id="general-section">
+            <h3>General Settings</h3>
+            <div class="settings-group">
+                <h4>System Name</h4>
+                <div class="setting-row">
+                    <label for="system-name">Printer Management System Name:</label>
+                    <input type="text" id="system-name" class="setting-input">
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Language & Region</h4>
+                <div class="setting-row">
+                    <label for="language">Language:</label>
+                    <select id="language" class="setting-select">
+                        <option value="en-US">English (US)</option>
+                        <option value="en-UK">English (UK)</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="timezone">Timezone:</label>
+                    <select id="timezone" class="setting-select">
+                        <option value="EST">Eastern Time (US & Canada)</option>
+                        <option value="CST">Central Time (US & Canada)</option>
+                        <option value="MST">Mountain Time (US & Canada)</option>
+                        <option value="PST">Pacific Time (US & Canada)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="date-format">Date Format:</label>
+                    <select id="date-format" class="setting-select">
+                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                        <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Session Settings</h4>
+                <div class="setting-row">
+                    <label for="session-timeout">Session Timeout (minutes):</label>
+                    <input type="number" id="session-timeout" min="1" max="120" class="setting-input" style="width: 80px;">
+                </div>
+                <div class="setting-row">
+                    <label for="max-login-attempts">Max Login Attempts:</label>
+                    <input type="number" id="max-login-attempts" min="1" max="10" class="setting-input" style="width: 80px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Printer Defaults Section -->
+        <div class="settings-section" id="printer-defaults-section" style="display: none;">
+            <h3>Printer Default Settings</h3>
+            <div class="settings-group">
+                <h4>Default Print Settings</h4>
+                <div class="setting-row">
+                    <label for="default-paper-size">Paper Size:</label>
+                    <select id="default-paper-size" class="setting-select">
+                        <option value="letter">Letter (8.5 x 11")</option>
+                        <option value="legal">Legal (8.5 x 14")</option>
+                        <option value="a4">A4 (210 x 297mm)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="default-print-quality">Print Quality:</label>
+                    <select id="default-print-quality" class="setting-select">
+                        <option value="draft">Draft</option>
+                        <option value="normal">Normal</option>
+                        <option value="best">Best</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="default-color-mode">Color Mode:</label>
+                    <select id="default-color-mode" class="setting-select">
+                        <option value="color">Color</option>
+                        <option value="bw">Black & White</option>
+                        <option value="grayscale">Grayscale</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="default-copies">Default Copies:</label>
+                    <input type="number" id="default-copies" min="1" max="99" class="setting-input" style="width: 80px;">
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Printer Discovery</h4>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="auto-discover">
+                    <label for="auto-discover">Automatically discover new printers on network</label>
+                </div>
+                <div class="setting-row">
+                    <label for="scan-interval">Discovery Scan Interval (minutes):</label>
+                    <input type="number" id="scan-interval" min="5" max="1440" class="setting-input" style="width: 80px;">
+                </div>
+                <div class="setting-row">
+                    <label for="subnet">Network Subnet:</label>
+                    <input type="text" id="subnet" class="setting-input" placeholder="192.168.1.0/24">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notifications Section -->
+        <div class="settings-section" id="notifications-section" style="display: none;">
+            <h3>Notification Settings</h3>
+            <div class="settings-group">
+                <h4>Email Notifications</h4>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="email-low-ink">
+                    <label for="email-low-ink">Low ink/toner alerts</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="email-paper-jam">
+                    <label for="email-paper-jam">Paper jam alerts</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="email-offline">
+                    <label for="email-offline">Printer offline alerts</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="email-maintenance">
+                    <label for="email-maintenance">Maintenance reminders</label>
+                </div>
+                <div class="setting-row">
+                    <label for="email-recipient">Notification Email:</label>
+                    <input type="email" id="email-recipient" class="setting-input">
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>SMS Notifications</h4>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="sms-critical">
+                    <label for="sms-critical">Critical errors only</label>
+                </div>
+                <div class="setting-row">
+                    <label for="phone-number">Phone Number:</label>
+                    <input type="text" id="phone-number" class="setting-input" placeholder="+1 (555) 123-4567">
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Display Notifications</h4>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="show-toast">
+                    <label for="show-toast">Show toast notifications</label>
+                </div>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="play-sound">
+                    <label for="play-sound">Play sound on errors</label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Backup Section -->
+        <div class="settings-section" id="backup-section" style="display: none;">
+            <h3>Backup & Restore</h3>
+            <div class="settings-group">
+                <h4>Automatic Backup</h4>
+                <div class="setting-row checkbox-row">
+                    <input type="checkbox" id="auto-backup">
+                    <label for="auto-backup">Enable automatic backups</label>
+                </div>
+                <div class="setting-row">
+                    <label for="backup-frequency">Backup Frequency:</label>
+                    <select id="backup-frequency" class="setting-select">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="backup-time">Backup Time:</label>
+                    <input type="time" id="backup-time" class="setting-input" style="width: 100px;">
+                </div>
+                <div class="setting-row">
+                    <label for="backup-location">Backup Location:</label>
+                    <input type="text" id="backup-location" class="setting-input">
+                </div>
+                <div class="setting-row">
+                    <label for="retention-days">Retention (days):</label>
+                    <input type="number" id="retention-days" min="1" max="365" class="setting-input" style="width: 80px;">
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Manual Backup</h4>
+                <div class="setting-row">
+                    <button class="btn-primary" onclick="backupNow()">📥 Backup Now</button>
+                    <button class="btn-warning" onclick="restoreBackup()">🔄 Restore from Backup</button>
+                </div>
+                <div class="setting-row">
+                    <p style="color: #666; font-size: 14px;" id="lastBackupInfo">Last backup: Never</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Section -->
+        <div class="settings-section" id="system-section" style="display: none;">
+            <h3>System Information</h3>
+            <div class="settings-group">
+                <h4>System Status</h4>
+                <div class="info-row">
+                    <span class="info-label">Version:</span>
+                    <span class="info-value" id="sysVersion">v2.5.1</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Last Update:</span>
+                    <span class="info-value" id="lastUpdate">March 1, 2026</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Database:</span>
+                    <span class="info-value" id="dbInfo">LocalStorage</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Active Printers:</span>
+                    <span class="info-value" id="activePrinters">0 of 0</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Users:</span>
+                    <span class="info-value" id="totalUsers">0</span>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Maintenance</h4>
+                <div class="setting-row">
+                    <button class="btn-warning" onclick="clearLogs()">🧹 Clear Logs</button>
+                    <button class="btn-warning" onclick="optimizeDB()">🗄️ Optimize Storage</button>
+                </div>
+                <div class="setting-row">
+                    <button class="btn-danger" onclick="runDiagnostics()">⚠️ System Diagnostics</button>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h4>Danger Zone</h4>
+                <div class="danger-zone">
+                    <p>Reset all settings to default values. This action cannot be undone.</p>
+                    <button class="btn-danger" onclick="resetAllSettings()">⚠️ Reset All Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="../js/app-complete.js"></script>
+    <script>
+        function checkAuth() {
+            if (!AppState.currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function displayUserName() {
+            const el = document.getElementById('userName');
+            if (AppState.currentUser) {
+                el.textContent = AppState.currentUser.name || AppState.currentUser.username;
+            }
+        }
+
+        // ==================== SETTINGS PERSISTENCE ====================
+        const defaultSettings = {
+            // General
+            systemName: 'Cyber Café Print Manager',
+            language: 'en-US',
+            timezone: 'EST',
+            dateFormat: 'MM/DD/YYYY',
+            sessionTimeout: 30,
+            maxLoginAttempts: 5,
+            // Printer Defaults
+            defaultPaperSize: 'letter',
+            defaultPrintQuality: 'normal',
+            defaultColorMode: 'color',
+            defaultCopies: 1,
+            autoDiscover: true,
+            scanInterval: 60,
+            subnet: '192.168.1.0/24',
+            // Notifications
+            emailLowInk: true,
+            emailPaperJam: true,
+            emailOffline: true,
+            emailMaintenance: false,
+            emailRecipient: 'admin@cybercafe.com',
+            smsCritical: false,
+            phoneNumber: '+1 (555) 123-4567',
+            showToast: true,
+            playSound: false,
+            // Backup
+            autoBackup: true,
+            backupFrequency: 'daily',
+            backupTime: '02:00',
+            backupLocation: 'C:\\Backups\\PrinterSystem\\',
+            retentionDays: 30
+        };
+
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem('appSettings');
+                if (saved) {
+                    AppState.settings = JSON.parse(saved);
+                } else {
+                    AppState.settings = { ...defaultSettings };
+                }
+            } catch (e) {
+                console.error('Error loading settings:', e);
+                AppState.settings = { ...defaultSettings };
+            }
+            populateForm();
+        }
+
+        function populateForm() {
+            // General
+            document.getElementById('system-name').value = AppState.settings.systemName || '';
+            document.getElementById('language').value = AppState.settings.language || 'en-US';
+            document.getElementById('timezone').value = AppState.settings.timezone || 'EST';
+            document.getElementById('date-format').value = AppState.settings.dateFormat || 'MM/DD/YYYY';
+            document.getElementById('session-timeout').value = AppState.settings.sessionTimeout || 30;
+            document.getElementById('max-login-attempts').value = AppState.settings.maxLoginAttempts || 5;
+            
+            // Printer Defaults
+            document.getElementById('default-paper-size').value = AppState.settings.defaultPaperSize || 'letter';
+            document.getElementById('default-print-quality').value = AppState.settings.defaultPrintQuality || 'normal';
+            document.getElementById('default-color-mode').value = AppState.settings.defaultColorMode || 'color';
+            document.getElementById('default-copies').value = AppState.settings.defaultCopies || 1;
+            document.getElementById('auto-discover').checked = AppState.settings.autoDiscover || false;
+            document.getElementById('scan-interval').value = AppState.settings.scanInterval || 60;
+            document.getElementById('subnet').value = AppState.settings.subnet || '192.168.1.0/24';
+            
+            // Notifications
+            document.getElementById('email-low-ink').checked = AppState.settings.emailLowInk || false;
+            document.getElementById('email-paper-jam').checked = AppState.settings.emailPaperJam || false;
+            document.getElementById('email-offline').checked = AppState.settings.emailOffline || false;
+            document.getElementById('email-maintenance').checked = AppState.settings.emailMaintenance || false;
+            document.getElementById('email-recipient').value = AppState.settings.emailRecipient || '';
+            document.getElementById('sms-critical').checked = AppState.settings.smsCritical || false;
+            document.getElementById('phone-number').value = AppState.settings.phoneNumber || '';
+            document.getElementById('show-toast').checked = AppState.settings.showToast || false;
+            document.getElementById('play-sound').checked = AppState.settings.playSound || false;
+            
+            // Backup
+            document.getElementById('auto-backup').checked = AppState.settings.autoBackup || false;
+            document.getElementById('backup-frequency').value = AppState.settings.backupFrequency || 'daily';
+            document.getElementById('backup-time').value = AppState.settings.backupTime || '02:00';
+            document.getElementById('backup-location').value = AppState.settings.backupLocation || '';
+            document.getElementById('retention-days').value = AppState.settings.retentionDays || 30;
+
+            // Last backup info (placeholder)
+            document.getElementById('lastBackupInfo').textContent = 'Last backup: ' + (localStorage.getItem('lastBackup') || 'Never');
+        }
+
+        function saveAllSettings() {
+            // Gather from form
+            AppState.settings = {
+                // General
+                systemName: document.getElementById('system-name').value,
+                language: document.getElementById('language').value,
+                timezone: document.getElementById('timezone').value,
+                dateFormat: document.getElementById('date-format').value,
+                sessionTimeout: parseInt(document.getElementById('session-timeout').value) || 30,
+                maxLoginAttempts: parseInt(document.getElementById('max-login-attempts').value) || 5,
+                
+                // Printer Defaults
+                defaultPaperSize: document.getElementById('default-paper-size').value,
+                defaultPrintQuality: document.getElementById('default-print-quality').value,
+                defaultColorMode: document.getElementById('default-color-mode').value,
+                defaultCopies: parseInt(document.getElementById('default-copies').value) || 1,
+                autoDiscover: document.getElementById('auto-discover').checked,
+                scanInterval: parseInt(document.getElementById('scan-interval').value) || 60,
+                subnet: document.getElementById('subnet').value,
+                
+                // Notifications
+                emailLowInk: document.getElementById('email-low-ink').checked,
+                emailPaperJam: document.getElementById('email-paper-jam').checked,
+                emailOffline: document.getElementById('email-offline').checked,
+                emailMaintenance: document.getElementById('email-maintenance').checked,
+                emailRecipient: document.getElementById('email-recipient').value,
+                smsCritical: document.getElementById('sms-critical').checked,
+                phoneNumber: document.getElementById('phone-number').value,
+                showToast: document.getElementById('show-toast').checked,
+                playSound: document.getElementById('play-sound').checked,
+                
+                // Backup
+                autoBackup: document.getElementById('auto-backup').checked,
+                backupFrequency: document.getElementById('backup-frequency').value,
+                backupTime: document.getElementById('backup-time').value,
+                backupLocation: document.getElementById('backup-location').value,
+                retentionDays: parseInt(document.getElementById('retention-days').value) || 30
+            };
+
+            localStorage.setItem('appSettings', JSON.stringify(AppState.settings));
+            showNotification('Settings saved successfully', 'success');
+        }
+
+        function resetToDefaults() {
+            if (confirm('Reset all settings to default values?')) {
+                AppState.settings = { ...defaultSettings };
+                localStorage.setItem('appSettings', JSON.stringify(AppState.settings));
+                populateForm();
+                showNotification('Settings reset to defaults', 'info');
+            }
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            // Show selected
+            document.getElementById(tabId + '-section').style.display = 'block';
+            
+            // Update tab active state
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+            
+            // Save active tab
+            localStorage.setItem('activeSettingsTab', tabId);
+        }
+
+        function restoreActiveTab() {
+            const activeTab = localStorage.getItem('activeSettingsTab') || 'general';
+            switchTab(activeTab);
+        }
+
+        // ==================== SYSTEM INFO ====================
+        function updateSystemInfo() {
+            try {
+                const printers = JSON.parse(localStorage.getItem('printers')) || [];
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const activePrinters = printers.filter(p => p.status === 'online').length;
+                document.getElementById('activePrinters').textContent = `${activePrinters} of ${printers.length}`;
+                document.getElementById('totalUsers').textContent = users.length;
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        // ==================== ACTION HANDLERS ====================
+        function backupNow() {
+            // Simulate backup
+            const data = {
+                printers: localStorage.getItem('printers'),
+                users: localStorage.getItem('users'),
+                printJobs: localStorage.getItem('printJobs'),
+                maintenanceLogs: localStorage.getItem('maintenanceLogs'),
+                settings: localStorage.getItem('appSettings'),
+                timestamp: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `printer-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            localStorage.setItem('lastBackup', new Date().toLocaleString());
+            document.getElementById('lastBackupInfo').textContent = 'Last backup: Just now';
+            showNotification('Backup created successfully', 'success');
+        }
+
+        function restoreBackup() {
+            showNotification('Restore feature coming soon', 'info');
+        }
+
+        function clearLogs() {
+            if (confirm('Are you sure you want to clear all logs? This cannot be undone.')) {
+                localStorage.removeItem('maintenanceLogs');
+                localStorage.removeItem('printJobs');
+                showNotification('Logs cleared', 'warning');
+            }
+        }
+
+        function optimizeDB() {
+            // Simulate optimization (just a notification)
+            showNotification('Storage optimized', 'success');
+        }
+
+        function runDiagnostics() {
+            showNotification('Running diagnostics... check console', 'info');
+            console.log('System Diagnostics:', {
+                printers: JSON.parse(localStorage.getItem('printers'))?.length || 0,
+                users: JSON.parse(localStorage.getItem('users'))?.length || 0,
+                jobs: JSON.parse(localStorage.getItem('printJobs'))?.length || 0,
+                logs: JSON.parse(localStorage.getItem('maintenanceLogs'))?.length || 0
+            });
+        }
+
+        function resetAllSettings() {
+            if (confirm('⚠️ This will reset ALL settings and clear all data! Are you absolutely sure?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

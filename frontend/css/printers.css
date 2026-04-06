@@ -1,0 +1,501 @@
+/* printers.css - Professional Printer Management System */
+
+/* Add Printer Button - Enhanced */
+.add-printer-btn {
+    background: linear-gradient(135deg, var(--success-color), #059669);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.add-printer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    background: linear-gradient(135deg, #059669, #047857);
+}
+
+/* Printer Grid - Professional Layout */
+.printer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+}
+
+/* Printer Card - Enhanced */
+.printer-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.printer-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--secondary-color);
+    transition: var(--transition);
+}
+
+.printer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-light);
+}
+
+.printer-card:hover::before {
+    height: 6px;
+    background: var(--primary-color);
+}
+
+/* Card Status Colors - Enhanced */
+.printer-card.online::before {
+    background: var(--success-color);
+}
+
+.printer-card.warning::before {
+    background: var(--warning-color);
+}
+
+.printer-card.error::before {
+    background: var(--danger-color);
+}
+
+/* Printer Header */
+.printer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.printer-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+    letter-spacing: -0.3px;
+}
+
+.printer-model {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* Status Indicator - Modern dot style */
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+}
+
+.status-indicator.status-online {
+    background: var(--success-color);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.status-indicator.status-warning {
+    background: var(--warning-color);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.status-indicator.status-error {
+    background: var(--danger-color);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+/* Printer Details - Enhanced */
+.printer-details {
+    margin-bottom: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.detail-value {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* Printer Stats - Modern pills */
+.printer-stats {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+}
+
+.printer-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--body-bg);
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* Printer Actions - Modern buttons */
+.printer-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.printer-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.printer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Button Colors - Modern gradients */
+.btn-view {
+    background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+    color: white;
+}
+
+.btn-view:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+}
+
+.btn-reset {
+    background: linear-gradient(135deg, var(--warning-color), #d97706);
+    color: white;
+}
+
+.btn-reset:hover {
+    background: linear-gradient(135deg, #d97706, #b45309);
+}
+
+.btn-test {
+    background: linear-gradient(135deg, var(--success-color), #059669);
+    color: white;
+}
+
+.btn-test:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+}
+
+.btn-config {
+    background: linear-gradient(135deg, var(--secondary-color), #475569);
+    color: white;
+}
+
+.btn-config:hover {
+    background: linear-gradient(135deg, #475569, #334155);
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, var(--danger-color), #dc2626);
+    color: white;
+}
+
+.btn-delete:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+/* Printer Footer - Enhanced */
+.printer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.printer-footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Ink/Toner Level Indicators - Modern bars */
+.printer-levels {
+    margin-top: 12px;
+}
+
+.level-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.level-item span:first-child {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 60px;
+}
+
+.level-item .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.level-item .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.level-item span:last-child {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* Ink Level Colors */
+.ink-fill.low,
+.progress-fill[style*="background-color: #F44336"],
+.level-item:nth-child(1) .progress-fill {
+    background: linear-gradient(90deg, var(--danger-color), #f87171) !important;
+}
+
+.ink-fill.medium,
+.progress-fill[style*="background-color: #FF9800"],
+.level-item:nth-child(2) .progress-fill {
+    background: linear-gradient(90deg, var(--warning-color), #fbbf24) !important;
+}
+
+.ink-fill.high,
+.progress-fill[style*="background-color: #4CAF50"],
+.level-item:nth-child(3) .progress-fill {
+    background: linear-gradient(90deg, var(--success-color), #34d399) !important;
+}
+
+/* Status Badge (overrides from shared.css for printer cards) */
+.printer-card .status-badge {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+/* Empty State - Enhanced */
+.no-printers {
+    text-align: center;
+    padding: 80px 40px;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    font-size: 16px;
+    border: 2px dashed var(--border-color);
+}
+
+.no-printers .empty-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.no-printers h3 {
+    font-size: 20px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+/* Loading State - Enhanced */
+.printers-loading {
+    text-align: center;
+    padding: 60px;
+    color: var(--text-secondary);
+}
+
+.printers-loading::after {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group label {
+        margin-bottom: 5px;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+    }
+    
+    .printer-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .printer-actions {
+        justify-content: center;
+    }
+    
+    .printer-footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+}
+
+/* Print Preview Styles */
+@media print {
+    .navbar,
+    .sidebar,
+    .filter-section,
+    .printer-actions,
+    .add-printer-btn {
+        display: none;
+    }
+    
+    .main-content {
+        margin: 0;
+        padding: 0;
+    }
+    
+    .printer-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+
+/* Animation for new printer cards - Staggered entrance */
+.printer-card {
+    animation: slideIn 0.4s ease-out backwards;
+}
+
+.printer-card:nth-child(1) { animation-delay: 0ms; }
+.printer-card:nth-child(2) { animation-delay: 50ms; }
+.printer-card:nth-child(3) { animation-delay: 100ms; }
+.printer-card:nth-child(4) { animation-delay: 150ms; }
+.printer-card:nth-child(5) { animation-delay: 200ms; }
+.printer-card:nth-child(6) { animation-delay: 250ms; }
+.printer-card:nth-child(7) { animation-delay: 300ms; }
+.printer-card:nth-child(8) { animation-delay: 350ms; }
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Selection and highlighting */
+.printer-card.selected {
+    border: 2px solid var(--primary-color);
+    background: #f0f9ff;
+}
+
+/* Custom scrollbar for printer grid */
+.printer-grid::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.printer-grid::-webkit-scrollbar-track {
+    background: var(--body-bg);
+    border-radius: 4px;
+}
+
+.printer-grid::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 4px;
+}
+
+.printer-grid::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
+/* Quick Actions on Hover */
+.printer-card:hover .printer-actions .printer-btn {
+    opacity: 1;
+}
+
+.printer-actions .printer-btn {
+    opacity: 0.9;
+}

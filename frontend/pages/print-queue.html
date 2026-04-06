@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Print Queue</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/print-queue.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li class="active" onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li class="admin-only" onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li class="admin-only" onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Print Queue Management</h2>
+            <div>
+                <span style="color: #7f8c8d;">Auto-refresh: <span id="refreshIndicator">30s</span></span>
+            </div>
+        </div>
+        
+        <!-- Printer Tabs -->
+        <div class="printer-tabs" id="printerTabs">
+            <!-- Tabs will be injected here -->
+        </div>
+        
+        <!-- Queue Summary -->
+        <div class="queue-summary" id="queueSummary">
+            <!-- Summary cards will be updated -->
+        </div>
+        
+        <!-- Queue Table -->
+        <div class="queue-table-container">
+            <table class="queue-table">
+                <thead>
+                    <tr>
+                        <th>Job ID</th>
+                        <th>Document</th>
+                        <th>User</th>
+                        <th>Printer</th>
+                        <th>Pages</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="queueTableBody">
+                    <tr>
+                        <td colspan="8" class="loading-data">Loading jobs...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="../js/app-complete.js"></script>
+    <script>
+        // Page-specific JavaScript for Print Queue
+        let currentFilterPrinter = 'all';
+        let refreshInterval = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data and initialize
+            loadData();
+            renderTabs();
+            updateSummary();
+            renderQueue();
+            startAutoRefresh();
+            
+            // Apply role-based access
+            applyRoleBasedAccess();
+        });
+
+        function loadData() {
+            try {
+                AppState.printers = JSON.parse(localStorage.getItem('printers')) || [];
+                AppState.printJobs = JSON.parse(localStorage.getItem('printJobs')) || [];
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+            if (AppState.printJobs.length === 0) {
+                loadSampleJobs();
+            }
+        }
+
+        function loadSampleJobs() {
+            AppState.printJobs = [
+                { id: 'JOB001', document: 'Annual_Report_2026.pdf', user: 'john.doe', printer: 'HP LaserJet Pro', pages: 48, status: 'printing', progress: 65, priority: 'high', time: new Date().toISOString() },
+                { id: 'JOB002', document: 'Customer_Invoice.pdf', user: 'jane.smith', printer: 'Epson EcoTank', pages: 2, status: 'pending', progress: 0, priority: 'normal', time: new Date().toISOString() },
+                { id: 'JOB003', document: 'Contract_Draft.docx', user: 'bob.johnson', printer: 'Canon ImageRUNNER', pages: 15, status: 'error', progress: 30, priority: 'high', time: new Date().toISOString() },
+                { id: 'JOB004', document: 'Presentation.pptx', user: 'alice.wong', printer: 'HP LaserJet Pro', pages: 22, status: 'pending', progress: 0, priority: 'low', time: new Date().toISOString() },
+                { id: 'JOB005', document: 'Labels.pdf', user: 'charlie.brown', printer: 'Brother HL-L2350DW', pages: 5, status: 'paused', progress: 10, priority: 'normal', time: new Date().toISOString() }
+            ];
+            saveToLocalStorage();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('printJobs', JSON.stringify(AppState.printJobs));
+        }
+
+        function renderTabs() {
+            const printers = ['all', ...new Set(AppState.printJobs.map(job => job.printer))];
+            const counts = {};
+            printers.forEach(p => {
+                if (p === 'all') counts[p] = AppState.printJobs.length;
+                else counts[p] = AppState.printJobs.filter(j => j.printer === p).length;
+            });
+            const tabsContainer = document.getElementById('printerTabs');
+            tabsContainer.innerHTML = printers.map(printer => `
+                <button class="printer-tab ${currentFilterPrinter === printer ? 'active' : ''}" onclick="filterByPrinter('${printer}')">
+                    ${printer === 'all' ? 'All Printers' : printer} (${counts[printer]} jobs)
+                </button>
+            `).join('');
+        }
+
+        function updateSummary() {
+            const jobs = currentFilterPrinter === 'all' ? AppState.printJobs : AppState.printJobs.filter(j => j.printer === currentFilterPrinter);
+            const total = jobs.length;
+            const printing = jobs.filter(j => j.status === 'printing').length;
+            const pending = jobs.filter(j => j.status === 'pending').length;
+            const pausedError = jobs.filter(j => j.status === 'paused' || j.status === 'error').length;
+            document.getElementById('queueSummary').innerHTML = `
+                <div class="summary-card">
+                    <h4>Total Jobs</h4>
+                    <p class="stat-number">${total}</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Printing</h4>
+                    <p class="stat-number">${printing}</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Pending</h4>
+                    <p class="stat-number">${pending}</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Paused/Error</h4>
+                    <p class="stat-number">${pausedError}</p>
+                </div>
+            `;
+        }
+
+        function renderQueue() {
+            let jobs = currentFilterPrinter === 'all' ? AppState.printJobs : AppState.printJobs.filter(j => j.printer === currentFilterPrinter);
+            jobs = jobs.sort((a,b) => new Date(b.time) - new Date(a.time));
+            const tbody = document.getElementById('queueTableBody');
+            if (jobs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8">No jobs in queue</td></tr>';
+                return;
+            }
+            tbody.innerHTML = jobs.map(job => `
+                <tr class="job-row">
+                    <td>#${job.id}</td>
+                    <td>${job.document}</td>
+                    <td>${job.user}</td>
+                    <td>${job.printer}</td>
+                    <td>${job.pages}</td>
+                    <td><span class="status-badge status-${job.status}">${job.status}</span></td>
+                    <td>${job.priority}</td>
+                    <td>
+                        <button onclick="pauseJob('${job.id}')" class="action-btn-small">⏸️</button>
+                        <button onclick="cancelJob('${job.id}')" class="action-btn-small">✖️</button>
+                        ${job.status === 'error' ? `<button onclick="restartJob('${job.id}')" class="action-btn-small">🔄</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterByPrinter(printer) {
+            currentFilterPrinter = printer;
+            renderTabs();
+            updateSummary();
+            renderQueue();
+        }
+
+        function pauseJob(jobId) {
+            const job = AppState.printJobs.find(j => j.id === jobId);
+            if (job) {
+                if (job.status === 'printing') {
+                    job.status = 'paused';
+                    job.progress = job.progress;
+                    saveToLocalStorage();
+                    renderQueue();
+                    updateSummary();
+                    showNotification(`Job #${jobId} paused`, 'info');
+                } else {
+                    showNotification('Cannot pause this job', 'error');
+                }
+            }
+        }
+
+        function cancelJob(jobId) {
+            if (confirm('Are you sure you want to cancel this job?')) {
+                AppState.printJobs = AppState.printJobs.filter(j => j.id !== jobId);
+                saveToLocalStorage();
+                renderTabs();
+                updateSummary();
+                renderQueue();
+                showNotification('Job cancelled', 'warning');
+            }
+        }
+
+        function restartJob(jobId) {
+            const job = AppState.printJobs.find(j => j.id === jobId);
+            if (job) {
+                job.status = 'pending';
+                job.progress = 0;
+                saveToLocalStorage();
+                renderQueue();
+                updateSummary();
+                showNotification('Job restarted', 'success');
+            }
+        }
+
+        function startAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            refreshInterval = setInterval(() => {
+                AppState.printJobs.forEach(job => {
+                    if (job.status === 'printing') {
+                        job.progress = Math.min(job.progress + 5, 100);
+                        if (job.progress >= 100) {
+                            job.status = 'completed';
+                        }
+                    }
+                });
+                renderQueue();
+                updateSummary();
+                document.getElementById('refreshIndicator').textContent = 'just now';
+                setTimeout(() => document.getElementById('refreshIndicator').textContent = '30s', 1000);
+            }, 30000);
+        }
+    </script>
+</body>
+</html>

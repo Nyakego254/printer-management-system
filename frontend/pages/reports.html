@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Reports</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li class="active" onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li class="admin-only" onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li class="admin-only" onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Reports</h2>
+            <div>
+                <button class="btn-primary" onclick="generateReport()">📊 Generate Report</button>
+                <button class="btn-warning" onclick="exportReport()">📥 Export</button>
+            </div>
+        </div>
+        
+        <div class="report-filters">
+            <div class="filter-group">
+                <label for="reportType">Report Type:</label>
+                <select id="reportType">
+                    <option value="printer-usage">Printer Usage</option>
+                    <option value="maintenance">Maintenance History</option>
+                    <option value="user-activity">User Activity</option>
+                    <option value="cost">Cost Analysis</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="dateRange">Date Range:</label>
+                <select id="dateRange">
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="365">This year</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button class="btn-primary" onclick="applyReportFilters()">Apply</button>
+            </div>
+        </div>
+        
+        <div class="report-container" id="reportContainer">
+            <p>Select report type and generate to view data.</p>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="../js/app-complete.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            applyRoleBasedAccess();
+        });
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const dateRange = document.getElementById('dateRange').value;
+            const container = document.getElementById('reportContainer');
+            
+            container.innerHTML = '<p class="loading-data">Generating report...</p>';
+            
+            // Simulate report generation
+            setTimeout(() => {
+                let html = '';
+                if (reportType === 'printer-usage') {
+                    html = '<h3>Printer Usage Report</h3><table class="report-table"><thead><tr><th>Printer</th><th>Total Pages</th><th>Jobs</th><th>Avg/Pages per Job</th></tr></thead><tbody>';
+                    html += '<tr><td>HP LaserJet Pro</td><td>1,245</td><td>89</td><td>14</td></tr>';
+                    html += '<tr><td>Epson WorkForce</td><td>856</td><td>67</td><td>12.8</td></tr>';
+                    html += '<tr><td>Canon imageCLASS</td><td>2,103</td><td>156</td><td>13.5</td></tr>';
+                    html += '</tbody></table>';
+                } else if (reportType === 'maintenance') {
+                    html = '<h3>Maintenance History Report</h3><table class="report-table"><thead><tr><th>Date</th><th>Printer</th><th>Type</th><th>Cost</th><th>Status</th></tr></thead><tbody>';
+                    html += '<tr><td>2026-03-15</td><td>HP LaserJet Pro</td><td>Cleaning</td><td>$0</td><td>Completed</td></tr>';
+                    html += '<tr><td>2026-03-10</td><td>Brother HL-L2350DW</td><td>Repair</td><td>$45</td><td>Completed</td></tr>';
+                    html += '</tbody></table>';
+                } else if (reportType === 'user-activity') {
+                    html = '<h3>User Activity Report</h3><table class="report-table"><thead><tr><th>User</th><th>Documents Printed</th><th>Pages</th><th>Last Activity</th></tr></thead><tbody>';
+                    html += '<tr><td>john.doe</td><td>45</td><td>892</td><td>2026-03-18</td></tr>';
+                    html += '<tr><td>jane.smith</td><td>23</td><td>156</td><td>2026-03-17</td></tr>';
+                    html += '</tbody></table>';
+                } else {
+                    html = '<h3>Cost Analysis Report</h3><table class="report-table"><thead><tr><th>Category</th><th>Cost</th></tr></thead><tbody>';
+                    html += '<tr><td>Ink/Toner</td><td>$234.50</td></tr>';
+                    html += '<tr><td>Maintenance</td><td>$189.00</td></tr>';
+                    html += '<tr><td>Paper Supplies</td><td>$78.25</td></tr>';
+                    html += '</tbody></table>';
+                }
+                container.innerHTML = html;
+                showNotification('Report generated successfully', 'success');
+            }, 1000);
+        }
+
+        function exportReport() {
+            showNotification('Export feature coming soon', 'info');
+        }
+
+        function applyReportFilters() {
+            generateReport();
+        }
+    </script>
+</body>
+</html>

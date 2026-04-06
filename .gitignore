@@ -1,0 +1,13 @@
+# Node dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary and editor files
+.tmp.driveupload/
+*.log
+
+# VS Code workspace settings
+.vscode/

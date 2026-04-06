@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printer Management System - Dashboard</title>
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/notifications.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🖨️ Printer Management System</div>
+        <div class="user-info">
+            <span class="user-name" id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="active" onclick="navigateTo('dashboard.html')">📊 Dashboard</li>
+            <li onclick="navigateTo('printers.html')">🖨️ Printers</li>
+            <li onclick="navigateTo('print-queue.html')">📝 Print Queue</li>
+            <li onclick="navigateTo('maintenance-logs.html')">📋 Maintenance Logs</li>
+            <li onclick="navigateTo('reports.html')">📈 Reports</li>
+            <li class="admin-only" onclick="navigateTo('settings.html')">⚙️ Settings</li>
+            <li class="admin-only" onclick="navigateTo('users.html')">👥 Users</li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h2>Dashboard</h2>
+            <div class="date-display" id="currentDate"></div>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" onclick="navigateTo('printers.html')">
+                <div class="stat-icon">🖨️</div>
+                <div class="stat-details">
+                    <h3>Total Printers</h3>
+                    <p class="stat-number" id="totalPrinters">0</p>
+                </div>
+            </div>
+            <div class="stat-card" onclick="navigateTo('print-queue.html')">
+                <div class="stat-icon">📝</div>
+                <div class="stat-details">
+                    <h3>Active Jobs</h3>
+                    <p class="stat-number" id="activeJobs">0</p>
+                </div>
+            </div>
+            <div class="stat-card" onclick="navigateTo('maintenance-logs.html')">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-details">
+                    <h3>Issues</h3>
+                    <p class="stat-number" id="totalIssues">0</p>
+                </div>
+            </div>
+            <div class="stat-card" onclick="navigateTo('users.html')">
+                <div class="stat-icon">👥</div>
+                <div class="stat-details">
+                    <h3>Total Users</h3>
+                    <p class="stat-number" id="totalUsers">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions - Admin and Technician only -->
+        <div class="quick-actions" id="quickActions" data-role="admin,technician">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="action-btn admin-only" onclick="navigateTo('printers.html')">➕ Add Printer</button>
+                <button class="action-btn tech-only" onclick="testAllPrinters()">🖨️ Test All Printers</button>
+                <button class="action-btn tech-only" onclick="navigateTo('maintenance-logs.html?schedule=true')">🔧 Schedule Maintenance</button>
+                <button class="action-btn" onclick="navigateTo('reports.html')">📊 Generate Report</button>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <h3>Recent Activity</h3>
+            <table class="activity-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Document</th>
+                        <th>Printer</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentActivity">
+                    <tr>
+                        <td colspan="5" class="loading-data">Loading activity...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="../js/app-complete.js"></script>
+</body>
+</html>

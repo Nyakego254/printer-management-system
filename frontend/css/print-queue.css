@@ -1,0 +1,228 @@
+/* print-queue.css */
+.printer-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.printer-tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    background: #f8f9fa;
+    color: #7f8c8d;
+    white-space: nowrap;
+    transition: all 0.3s;
+}
+
+.printer-tab:hover {
+    background: #e9ecef;
+}
+
+.printer-tab.active {
+    background: #3498db;
+    color: white;
+}
+
+.queue-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.summary-card .label {
+    color: #7f8c8d;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.summary-card .value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.summary-card .sub-value {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-top: 3px;
+}
+
+.queue-actions {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.queue-filters {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.queue-filters select, .queue-filters input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.bulk-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.queue-table-container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+.queue-table {
+    width: 100%;
+    min-width: 1000px;
+}
+
+.job-priority {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.priority-high {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.priority-normal {
+    background: #d4edda;
+    color: #155724;
+}
+
+.priority-low {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.job-status {
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.status-printing {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-pending {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.status-paused {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.job-progress {
+    width: 100px;
+    height: 6px;
+    background: #ecf0f1;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #3498db;
+    border-radius: 3px;
+}
+
+.queue-action-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    margin: 0 2px;
+    transition: all 0.3s;
+}
+
+.queue-action-btn:hover {
+    opacity: 0.8;
+}
+
+.btn-pause {
+    background: #f39c12;
+    color: white;
+}
+
+.btn-resume {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-cancel {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn-restart {
+    background: #3498db;
+    color: white;
+}
+
+.job-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.job-name {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.job-user {
+    font-size: 11px;
+    color: #95a5a6;
+}
+
+.select-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
